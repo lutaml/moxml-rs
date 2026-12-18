@@ -1,4 +1,4 @@
-//! The SchemaRules wildcard face — the Rust mirror of lutaml/moxml's
+//! The SchemaRules wildcard face — the Rust mirror of moxml/moxml's
 //! `Moxml::XSD::SchemaRules::Wildcard` (#496): a wildcard's namespace
 //! constraint and disallowed names, per XML Schema Structures
 //! §3.10.1–3.10.2.
