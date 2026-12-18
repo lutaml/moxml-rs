@@ -1,6 +1,6 @@
 # moxml cross-language architecture
 
-Status: adopted direction (2026-10-29). Parent program: lutaml/moxml. Languages: Ruby (today), Rust (moxml-rs), TypeScript (moxml-ts).
+Status: adopted direction (2026-10-29). Parent program: moxml/moxml. Languages: Ruby (today), Rust (moxml-rs), TypeScript (moxml-ts).
 
 ## Vision
 
@@ -16,7 +16,7 @@ The deep win: Opal multiplies the model tier (Ruby semantics + JS semantics that
 
 ## The contract
 
-The normative cross-language contract is the moxml **processing model** (`docs/_references/processing-model.adoc` in lutaml/moxml), pinned by `spec/consistency/`. Notes that settle past debates:
+The normative cross-language contract is the moxml **processing model** (`docs/_references/processing-model.adoc` in moxml/moxml), pinned by `spec/consistency/`. Notes that settle past debates:
 
 - It is **living and versioned**, not a frozen interface snapshot. What is frozen is the model document's authority, not its contents.
 - It is **not a small interface** (~ten methods / "XPath-lite" understates it by two orders of magnitude): eleven node kinds with identity and document-order semantics (incl. the parent-of-attribute contract), full XPath 1.0, serialization with EOL/indent/entity-escaping contracts, c14n + digest, XSD validation with SchemaRules (strict + negative wildcards, pattern dismissal via the XSD-regex translator, substitution analysis, ~53-type builtin lexical table, structured error rows, version face, schema-set compilation), RELAX NG, XSLT, SAX, builder DSL, entity registry, loud-degradation error hierarchy.
@@ -37,4 +37,4 @@ The consistency suite becomes multi-target: identical fixtures and expected answ
 1. **moxml-rs skeleton** (pure addition, nothing breaks): crate + the pure-logic model faces — builtin lexical table, XSD-regex translation, SchemaRules index + dismissals, entity registry — each with mirrored pins.
 2. **Engine to wasm**: libleptris → wasm32 build + wasm-bindgen bindings through leptris-rs (engine-side work, tracked on leptris/leptris).
 3. **moxml-ts package**: npm artifact = moxml-rs + leptris-wasm. Acceptance baseline = the faces the Opal surface pinned (parse, XPath, serialize, builder, entities — the Opal suite's expectations transfer verbatim).
-4. **Delete Opal** from lutaml/moxml: vendored opal-oga/opal-ruby-ll forks, the 2,138-line generated entity table (`entity_registry_opal_data.rb`), `lib/compat/opal/` tree, config branches across ~10 lib files, `.github/workflows/opal.yml`, Gemfile path gems + opal dev deps. Removal happens only here — the Opal surface keeps working until the TS package covers its pinned faces.
+4. **Delete Opal** from moxml/moxml: vendored opal-oga/opal-ruby-ll forks, the 2,138-line generated entity table (`entity_registry_opal_data.rb`), `lib/compat/opal/` tree, config branches across ~10 lib files, `.github/workflows/opal.yml`, Gemfile path gems + opal dev deps. Removal happens only here — the Opal surface keeps working until the TS package covers its pinned faces.

@@ -9,7 +9,7 @@
 //!
 //! Phase 1 face: the XSD built-in lexical table
 //! ([`lexical::valid`]) — one committed answer for the Datatypes
-//! Part 2 lexical spaces, mirrored from lutaml/moxml's
+//! Part 2 lexical spaces, mirrored from moxml/moxml's
 //! `Moxml::XSD::BuiltinLexical` (#496/#498).
 
 pub mod c14n;

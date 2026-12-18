@@ -1,5 +1,5 @@
 //! The cross-language conformance runner (#496): every row of the
-//! vendored dataset (exported by lutaml/moxml's
+//! vendored dataset (exported by moxml/moxml's
 //! `rake conformance:export`) must answer through this crate exactly
 //! as the Ruby pins expect. A missing case is a failure — coverage is
 //! part of conformance.

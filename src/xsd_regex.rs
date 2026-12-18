@@ -1,5 +1,5 @@
 //! The XSD-regex dialect translator — the Rust mirror of
-//! lutaml/moxml's `Moxml::XSD::SchemaRules::XsdRegex` (#464/#496).
+//! moxml/moxml's `Moxml::XSD::SchemaRules::XsdRegex` (#464/#496).
 //!
 //! Bounded to the dialect subset the facade vouches for (Datatypes
 //! Appendix F): block escapes (`\p{Is…}`/`\P{Is…}`) map to the
