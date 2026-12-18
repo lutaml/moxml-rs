@@ -278,4 +278,36 @@ impl DocumentFace {
             .to_xml()
             .map_err(|e| JsError::new(&e.to_string()))
     }
+
+    /// Canonical XML (inclusive C14N) serialization; comments drop
+    /// unless `with_comments` is true.
+    pub fn canonicalize(&self, with_comments: bool) -> Result<String, JsError> {
+        self.inner
+            .canonicalize_with(&crate::c14n::CanonicalizeOptions { with_comments })
+            .map_err(|e| JsError::new(&e.to_string()))
+    }
+
+    /// Lowercase SHA-256 hex digest of the canonical form (the
+    /// `Canon.digest_xml` shape); comments drop unless `with_comments`.
+    pub fn canonical_digest(&self, with_comments: bool) -> Result<String, JsError> {
+        self.inner
+            .canonical_digest_with(&crate::c14n::CanonicalizeOptions { with_comments })
+            .map_err(|e| JsError::new(&e.to_string()))
+    }
+}
+
+/// Canonicalizes XML bytes in one crossing (inclusive C14N; comments
+/// drop unless `with_comments`).
+#[wasm_bindgen]
+pub fn canonicalize_xml(xml: &[u8], with_comments: bool) -> Result<String, JsError> {
+    crate::c14n::canonicalize_xml(xml, &crate::c14n::CanonicalizeOptions { with_comments })
+        .map_err(|e| JsError::new(&e.to_string()))
+}
+
+/// SHA-256 hex digest of the canonical form of XML bytes in one
+/// crossing.
+#[wasm_bindgen]
+pub fn canonical_digest_xml(xml: &[u8], with_comments: bool) -> Result<String, JsError> {
+    crate::c14n::canonical_digest_xml(xml, &crate::c14n::CanonicalizeOptions { with_comments })
+        .map_err(|e| JsError::new(&e.to_string()))
 }

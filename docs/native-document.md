@@ -11,6 +11,8 @@ direction of moxml-rs#2 and [data-plane.md](data-plane.md).
 | batch read (primary) | `Document::element_rows() -> Vec<ElementRow>`: one row per element, document order; name (prefix/local/URI), namespace declarations, attributes (with namespace), and the ordered `content` run (`Text`, `CData`, `Comment`, `ProcessingInstruction`, `Element(ordinal)`) |
 | batch write (primary) | `ElementSpec` (fluent, owned) -> `Document::build` |
 | serialize | `Document::to_xml`, `to_xml_with(&SerializeOptions)` |
+| canonicalize (C14N) | `Document::canonicalize`, `canonicalize_with(&CanonicalizeOptions)`; `moxml::c14n::{canonicalize, canonicalize_xml}` |
+| canonical digest | `Document::canonical_digest`, `canonical_digest_with(&CanonicalizeOptions)`; `moxml::c14n::{canonical_digest, canonical_digest_xml}` |
 | handle layer (convenience) | `NodeId`: `root`, `name`, `attributes`, `children`, `text`, `parent`, `append_element/text/cdata`, `set_attribute`, `declare_namespace` |
 | backend seam | `trait Engine { parse, serialize }`; `ReferenceEngine` is the only backend |
 
@@ -35,6 +37,25 @@ Declarations first (document order), then attributes in order; fixed
 escaping; `<a/>` for empty elements; missing namespace declarations for
 built names are added on the element that needs them; optional
 two-space-style indent only for element-only content.
+
+## Canonicalization (C14N) and canonical digest
+
+`moxml::c14n` emits Inclusive Canonical XML 1.0/1.1, the committed
+form Ruby moxml's `Moxml::C14n` and lutaml/canon's C14N produce:
+namespace declarations render where a binding first differs from the
+parent scope (default namespace first, then prefixes lexicographically),
+attributes sort by namespace URI then local name, empty elements expand
+to start/end pairs, text escapes `&`, `<`, `>` and CR, attribute values
+also escape `"`, tab and LF. Comments drop unless
+`CanonicalizeOptions::with_comments` is set; processing instructions are
+kept. Document-level comments and PIs retained by the parser render in
+document order separated by single newlines; whitespace-only character
+data inside elements is preserved.
+
+The canonical digest is the lowercase SHA-256 hex digest of that form
+(comments dropped by default) — the `Canon.digest_xml` shape. The
+conformance dataset's `c14n` family and `tests/c14n.rs` pin both the
+bytes and digests against Ruby moxml/canon vectors.
 
 ## Deviations from the data-plane proposal, and why
 

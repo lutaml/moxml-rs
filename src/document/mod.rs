@@ -278,6 +278,10 @@ const MAX_BUILD_DEPTH: usize = 1024;
 pub struct Document {
     pub(crate) nodes: Vec<Node>,
     pub(crate) root: NodeId,
+    /// Document-level comment/PI nodes before the root element, in order.
+    pub(crate) prolog: Vec<NodeId>,
+    /// Document-level comment/PI nodes after the root element, in order.
+    pub(crate) epilog: Vec<NodeId>,
 }
 
 // ---- the batch read plane --------------------------------------------
@@ -410,6 +414,30 @@ impl Document {
         ReferenceEngine.serialize(self, opts)
     }
 
+    // -- canonicalization (c14n) ---------------------------------------
+
+    /// Canonical XML (C14N) serialization, comments dropped — the
+    /// canonical form the `Canon.digest_xml` digest hashes.
+    pub fn canonicalize(&self) -> Result<String> {
+        self.canonicalize_with(&crate::c14n::CanonicalizeOptions::default())
+    }
+
+    /// Canonical XML (C14N) serialization with explicit options.
+    pub fn canonicalize_with(&self, opts: &crate::c14n::CanonicalizeOptions) -> Result<String> {
+        crate::c14n::canonicalize(self, opts)
+    }
+
+    /// Lowercase SHA-256 hex digest of the canonical form (comments
+    /// dropped), matching Ruby `Canon.digest_xml`.
+    pub fn canonical_digest(&self) -> Result<String> {
+        self.canonical_digest_with(&crate::c14n::CanonicalizeOptions::default())
+    }
+
+    /// Lowercase SHA-256 hex digest of the canonical form with options.
+    pub fn canonical_digest_with(&self, opts: &crate::c14n::CanonicalizeOptions) -> Result<String> {
+        crate::c14n::canonical_digest(self, opts)
+    }
+
     // -- batch write ---------------------------------------------------
 
     /// Builds a document from a spec tree in one call.
@@ -527,6 +555,8 @@ impl Document {
                 attr_index: None,
             })],
             root: NodeId(0),
+            prolog: Vec::new(),
+            epilog: Vec::new(),
         })
     }
 
