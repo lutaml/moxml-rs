@@ -1,5 +1,5 @@
 //! Lexical validation for the XSD built-in simple types
-//! (Datatypes Part 2) — the Rust mirror of moxml/moxml's
+//! (Datatypes Part 2) — the Rust mirror of moxml/moxml-ruby's
 //! `Moxml::XSD::BuiltinLexical`. One committed answer: the check is
 //! lexical only; pattern/enumeration facets belong to the schema.
 //!

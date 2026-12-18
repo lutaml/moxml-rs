@@ -1,4 +1,4 @@
-//! The entity-registry face — the Rust mirror of moxml/moxml's
+//! The entity-registry face — the Rust mirror of moxml/moxml-ruby's
 //! `Moxml::EntityRegistry` (#496): a knowledge base of XML entity
 //! definitions (W3C XML Core WG Character Entities) with
 //! bidirectional lookup and the restoration policy.

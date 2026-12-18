@@ -6,7 +6,7 @@ moxml is a *correct/harmonized* XML model engine: it does not parse XML itself. 
 
 ## The contract
 
-The normative contract is the moxml processing model: [`docs/_references/processing-model.adoc`](https://github.com/moxml/moxml/blob/main/docs/_references/processing-model.adoc) in moxml/moxml, pinned executable expectations in `spec/consistency/`. It is living and versioned — not a frozen interface snapshot. Every face implemented here carries mirrored conformance pins so cross-language agreement is tested, never assumed.
+The normative contract is the moxml processing model: [`docs/_references/processing-model.adoc`](https://github.com/moxml/moxml-ruby/blob/main/docs/_references/processing-model.adoc) in moxml/moxml-ruby, pinned executable expectations in `spec/consistency/`. It is living and versioned — not a frozen interface snapshot. Every face implemented here carries mirrored conformance pins so cross-language agreement is tested, never assumed.
 
 ## Scope of this crate
 
@@ -35,4 +35,4 @@ See [docs/architecture.md](docs/architecture.md) for the layered architecture an
 
 ## Team
 
-Permissions mirror [moxml/moxml](https://github.com/moxml/moxml) (staff admin; developers/ci/editors push). All changes via PRs.
+Permissions mirror [moxml/moxml-ruby](https://github.com/moxml/moxml-ruby) (staff admin; developers/ci/editors push). All changes via PRs.
