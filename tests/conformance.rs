@@ -4,6 +4,7 @@
 //! as the Ruby pins expect. A missing case is a failure — coverage is
 //! part of conformance.
 
+use moxml::document::Document;
 use moxml::lexical;
 
 const DATASET: &str = include_str!("data/moxml-conformance.json");
@@ -217,6 +218,43 @@ fn every_entity_registry_row_answers() {
     assert!(
         failures.is_empty(),
         "entity-registry conformance divergences:\n{}",
+        failures.join("\n")
+    );
+}
+
+#[test]
+fn every_c14n_row_canonicalizes_as_pinned() {
+    let data: serde_json::Value = serde_json::from_str(DATASET).expect("dataset parses");
+    let rows = data["cases"]["c14n"].as_array().expect("c14n cases");
+    assert!(
+        rows.len() >= 14,
+        "expected the c14n family, got {} rows",
+        rows.len()
+    );
+    let mut failures = Vec::new();
+    for row in rows {
+        let id = row["id"].as_str().expect("id");
+        let input = row["input"].as_str().expect("input");
+        let expected = row["canonical"].as_str().expect("canonical");
+        let doc = match Document::parse(input.as_bytes()) {
+            Ok(doc) => doc,
+            Err(e) => {
+                failures.push(format!("{id}: parse errored: {e}"));
+                continue;
+            }
+        };
+        match doc.canonicalize() {
+            Ok(got) => {
+                if got != expected {
+                    failures.push(format!("{id}: got {got:?}, dataset expects {expected:?}"));
+                }
+            }
+            Err(e) => failures.push(format!("{id}: canonicalize errored: {e}")),
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "c14n conformance divergences:\n{}",
         failures.join("\n")
     );
 }

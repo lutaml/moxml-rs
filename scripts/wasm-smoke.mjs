@@ -3,12 +3,15 @@
 // contract as tests/, pointed at the bundle wasm-pack emits. Missing
 // row coverage or a wrong answer fails the build.
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import {
   initSync,
   valid_lexical,
   translate_regex_js,
   WildcardFace,
   RegistryFace,
+  canonicalize_xml,
+  canonical_digest_xml,
 } from "../pkg/moxml.js";
 
 const pkgDir = new URL("../pkg/", import.meta.url);
@@ -88,6 +91,23 @@ for (const row of data.cases.entity_registry) {
     console.log("entity", JSON.stringify(row.seed), row.qname, row.qcp, answers);
   }
   r.free();
+}
+
+for (const row of data.cases.c14n) {
+  total++;
+  const bytes = new TextEncoder().encode(row.input);
+  const got = canonicalize_xml(bytes, false);
+  if (got !== row.canonical) {
+    fail++;
+    console.log("c14n", row.id, "got", JSON.stringify(got), "want", JSON.stringify(row.canonical));
+    continue;
+  }
+  const wantDigest = createHash("sha256").update(row.canonical).digest("hex");
+  const digest = canonical_digest_xml(bytes, false);
+  if (digest !== wantDigest) {
+    fail++;
+    console.log("c14n digest", row.id, "got", digest, "want", wantDigest);
+  }
 }
 
 console.log(`wasm smoke: ${total} rows, ${fail} divergences`);

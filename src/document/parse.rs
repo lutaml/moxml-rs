@@ -130,33 +130,42 @@ impl<'a> Parser<'a> {
         if self.starts("<?xml") && self.rest()[5..].starts_with(|c: char| c.is_whitespace()) {
             self.take_until("?>")?;
         }
-        self.misc(true)?;
+        let prolog = self.misc(true)?;
         let root = self.element_tree()?;
-        self.misc(false)?;
+        let epilog = self.misc(false)?;
         if self.pos != self.src.len() {
             return self.err("content after the document element");
         }
         Ok(Document {
             nodes: std::mem::take(&mut self.nodes),
             root,
+            prolog,
+            epilog,
         })
     }
 
     /// Prolog (`doctype` allowed) or epilog: whitespace, comments, PIs.
-    fn misc(&mut self, prolog: bool) -> Result<()> {
+    fn misc(&mut self, prolog: bool) -> Result<Vec<NodeId>> {
+        let mut nodes = Vec::new();
         loop {
             self.skip_ws();
             if self.starts("<!--") {
-                self.comment()?;
+                let body = self.comment()?;
+                let id = NodeId(self.nodes.len());
+                self.nodes.push(Node::Comment(body));
+                nodes.push(id);
             } else if self.starts("<?") {
-                self.pi()?;
+                let (target, data) = self.pi()?;
+                let id = NodeId(self.nodes.len());
+                self.nodes.push(Node::Pi { target, data });
+                nodes.push(id);
             } else if prolog && self.starts("<!DOCTYPE") {
                 if !self.policy.allow_doctype {
                     return Err(Error::DoctypeForbidden);
                 }
                 self.doctype()?;
             } else {
-                return Ok(());
+                return Ok(nodes);
             }
         }
     }
